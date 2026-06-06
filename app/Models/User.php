@@ -15,6 +15,9 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'two_factor_code',
+        'two_factor_expires_at',
+        'two_factor_verified',
     ];
 
     protected $hidden = [
@@ -22,7 +25,7 @@ class User extends Authenticatable
         'remember_token',
     ];
 
-    // 👇 Zid had les lignes
+    
     public function candidatures()
     {
         return $this->hasMany(Candidature::class);

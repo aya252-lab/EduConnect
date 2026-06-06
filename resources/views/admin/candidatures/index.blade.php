@@ -119,25 +119,25 @@
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-3">
             <div class="stat-card" style="background:#f3f0ff;">
-                <div class="stat-number" style="color:#7c3aed;">{{ $stats['total'] }}</div>
+                <div class="stat-number" style="color:#7c3aed;">{{ $total }}</div>
                 <div style="font-size:0.82rem; color:#6b7280; font-weight:500;">Total</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="stat-card" style="background:#fff3cd;">
-                <div class="stat-number" style="color:#856404;">{{ $stats['en_attente'] }}</div>
+                <div class="stat-number" style="color:#856404;">{{ $enAttente }}</div>
                 <div style="font-size:0.82rem; color:#6b7280; font-weight:500;">En attente</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="stat-card" style="background:#d1fae5;">
-                <div class="stat-number" style="color:#065f46;">{{ $stats['acceptees'] }}</div>
+                <div class="stat-number" style="color:#065f46;">{{ $acceptees }}</div>
                 <div style="font-size:0.82rem; color:#6b7280; font-weight:500;">Acceptées</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="stat-card" style="background:#fee2e2;">
-                <div class="stat-number" style="color:#991b1b;">{{ $stats['refusees'] }}</div>
+                <div class="stat-number" style="color:#991b1b;">{{ $refusees }}</div>
                 <div style="font-size:0.82rem; color:#6b7280; font-weight:500;">Refusées</div>
             </div>
         </div>
@@ -177,18 +177,18 @@
                     @forelse ($candidatures as $c)
                     <tr>
                         <td>
-                            <div class="fw-600">{{ $c->user->name }}</div>
-                            <div style="font-size:0.78rem; color:#6b7280;">{{ $c->user->email }}</div>
+                            <div class="fw-600">{{ $c->user->name ?? 'Inconnu' }}</div>
+                            <div style="font-size:0.78rem; color:#6b7280;">{{ $c->user->email ?? '' }}</div>
                         </td>
-                        <td>{{ $c->filiere->nom }}</td>
+                        <td>{{ $c->filiere->nom ?? 'N/A' }}</td>
                         <td>
                             <span style="color:#7c3aed; font-weight:600;">
                                 <i class="fas fa-university me-1" style="font-size:11px;"></i>
-                                {{ $c->filiere->ecole->nom }}
+                                {{ $c->ecole->nom ?? ($c->filiere->ecole->nom ?? 'N/A') }}
                             </span>
                         </td>
                         <td style="color:#6b7280;">
-                            {{ \Carbon\Carbon::parse($c->date_candidature)->format('d/m/Y') }}
+                            {{ $c->created_at ? $c->created_at->format('d/m/Y') : 'N/A' }}
                         </td>
                         <td>
                             @if ($c->statut === 'acceptee')
@@ -204,7 +204,7 @@
 
                                 {{-- Accepter --}}
                                 @if($c->statut !== 'acceptee')
-                                <form action="{{ route('admin.candidatures.accepter', $c) }}" method="POST">
+                                <form action="{{ route('admin.candidatures.accepter', $c->id) }}" method="POST">
                                     @csrf @method('PATCH')
                                     <button type="submit" class="btn-accept">
                                         <i class="fas fa-check me-1"></i> Accepter
@@ -222,7 +222,7 @@
 
                                 {{-- En attente --}}
                                 @if($c->statut !== 'en_attente')
-                                <form action="{{ route('admin.candidatures.attente', $c) }}" method="POST">
+                                <form action="{{ route('admin.candidatures.attente', $c->id) }}" method="POST">
                                     @csrf @method('PATCH')
                                     <button type="submit" class="btn-attente">
                                         <i class="fas fa-clock me-1"></i> Attente
@@ -245,14 +245,14 @@
                                     </h6>
                                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                 </div>
-                                <form action="{{ route('admin.candidatures.refuser', $c) }}" method="POST">
+                                <form action="{{ route('admin.candidatures.refuser', $c->id) }}" method="POST">
                                     @csrf @method('PATCH')
                                     <div class="modal-body">
                                         <p style="font-size:0.85rem; color:#6b7280;">
-                                            Candidature de <strong>{{ $c->user->name }}</strong> 
-                                            pour <strong>{{ $c->filiere->nom }}</strong>
+                                            Candidature de <strong>{{ $c->user->name ?? 'Inconnu' }}</strong> 
+                                            pour <strong>{{ $c->filiere->nom ?? 'N/A' }}</strong>
                                         </p>
-                                        <textarea name="message" class="form-control" rows="3" 
+                                        <textarea name="message_refus" class="form-control" rows="3" 
                                                   placeholder="Expliquez la raison du refus..." 
                                                   required></textarea>
                                     </div>
@@ -284,7 +284,7 @@
 
     {{-- Pagination --}}
     <div class="mt-4">
-        {{ $candidatures->links() }}
+        {{ $candidatures->appends(request()->query())->links() }}
     </div>
 
 </div>

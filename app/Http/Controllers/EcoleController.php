@@ -8,18 +8,18 @@ use Illuminate\Http\Request;
 class EcoleController extends Controller
 {
     /**
-     * Affiche la page d'accueil (Welcome) avec un aperçu limité
+     * Affiche la page d'accueil (Welcome) avec un aperçu limité (Image 3)
      */
     public function home()
     {
-        // Kan-jibou ghir 3 dyal les écoles l-lowlin bach n-khlliw l-accueil nqiya
-        $ecoles = Ecole::take(3)->get();
+        // Kan-jibou ghir 6 aw 9 dyal les écoles l-lowlin (f l-image 3 3ndek 9)
+        $ecoles = Ecole::take(9)->get();
         
         return view('welcome', compact('ecoles'));
     }
 
     /**
-     * Affiche la liste complète de toutes les écoles avec Pagination
+     * Affiche la liste complète des écoles (Image 2 - Bla hero section)
      */
     public function index(Request $request)
     {
@@ -31,7 +31,7 @@ class EcoleController extends Controller
                   ->orWhere('ville', 'LIKE', "%{$search}%"); 
         }
 
-        // Slah: Dabba l-écoles ghadi i-welli i-bān lik fihom l-arqaam 1, 2, 3... l-teht
+        // Kat-affichi 12 école par page b la pagination
         $ecoles = $query->paginate(12);
 
         return view('ecoles.index', compact('ecoles'));

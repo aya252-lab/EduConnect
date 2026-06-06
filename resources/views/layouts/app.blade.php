@@ -156,11 +156,7 @@
 
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav mx-auto gap-1">
-                    <li class="nav-item">
-                        <a class="nav-link {{ Route::is('home') ? 'active' : '' }}" href="{{ route('home') }}">
-                            <i class="fas fa-home" style="font-size:13px;"></i> Accueil
-                        </a>
-                    </li>
+                   
                     <li class="nav-item">
                         <a class="nav-link {{ Route::is('ecoles.*') || Route::is('admin.ecoles.*') ? 'active' : '' }}" href="/admin/ecoles">
                             <i class="fas fa-university" style="font-size:13px;"></i> Universités
@@ -171,29 +167,29 @@
                             <i class="fas fa-book-open" style="font-size:13px;"></i> Filières
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ Route::is('contact') ? 'active' : '' }}" href="{{ route('contact') }}">
-                            <i class="fas fa-envelope" style="font-size:13px;"></i> Contact
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ Route::is('apropos') ? 'active' : '' }}" href="{{ route('apropos') }}">
-                            <i class="fas fa-info-circle" style="font-size:13px;"></i> À propos
-                        </a>
-                    </li>
+                  
+                    
+                    {{-- تجمعوا هنا الأزرار الخاصة بالمستخدم المسجل بلا تكرار --}}
                     @auth
-                    <li class="nav-item">
-                        <a class="nav-link {{ Route::is('candidatures.*') ? 'active' : '' }}" href="{{ route('candidatures.mes') }}">
-                            <i class="fas fa-file-alt" style="font-size:13px;"></i> Mes Candidatures
-                        </a>
-                    </li>
-                    @if(Auth::user()->role !== 'admin')
-                    <li class="nav-item">
-                        <a class="nav-link {{ Route::is('messages.*') ? 'active' : '' }}" href="{{ route('messages.index') }}">
-                            <i class="fas fa-comments" style="font-size:13px;"></i> Messages
-                        </a>
-                    </li>
-                    @endif
+                        <li class="nav-item">
+                            <a class="nav-link {{ Route::is('candidatures.*') ? 'active' : '' }}" href="{{ route('candidatures.mes') }}">
+                                <i class="fas fa-file-alt" style="font-size:13px;"></i> Mes Candidatures
+                            </a>
+                        </li>
+                        
+                        @if(Auth::user()->role === 'admin')
+                            <li class="nav-item">
+                                <a class="nav-link {{ Route::is('admin.annonces.*') ? 'active' : '' }}" href="{{ route('admin.annonces.index') }}">
+                                    <i class="fas fa-bullhorn" style="font-size:13px;"></i> Annonces
+                                </a>
+                            </li>
+                        @else
+                            <li class="nav-item">
+                                <a class="nav-link {{ Route::is('messages.*') ? 'active' : '' }}" href="{{ route('messages.index') }}">
+                                    <i class="fas fa-comments" style="font-size:13px;"></i> Messages
+                                </a>
+                            </li>
+                        @endif
                     @endauth
                 </ul>
 
@@ -255,12 +251,10 @@
         @yield('content')
     </main>
 
-    {{-- ✅ Footer --}}
     <footer class="site-footer">
         <div class="container">
             <div class="row g-4">
 
-                {{-- Brand --}}
                 <div class="col-md-4">
                     <div class="brand mb-2">EDU<span>CONNECT</span></div>
                     <p style="color:rgba(255,255,255,0.5); font-size:13px; max-width:260px;">
@@ -268,7 +262,6 @@
                     </p>
                 </div>
 
-                {{-- Liens rapides --}}
                 <div class="col-md-4">
                     <h6>Liens rapides</h6>
                     <a href="{{ route('home') }}">Accueil</a>
@@ -281,7 +274,6 @@
                     @endauth
                 </div>
 
-                {{-- Contact --}}
                 <div class="col-md-4">
                     <h6>Contact</h6>
                     <a href="mailto:contact@educonnect.com">

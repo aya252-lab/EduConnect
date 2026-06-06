@@ -10,11 +10,16 @@ use Illuminate\Support\Facades\Auth;
 
 class CandidatureController extends Controller
 {
+    // ==========================================
+    // (Etudiant)
+    // ==========================================
+
     // Afficher le formulaire de candidature
     public function create($ecole_id)
     {
         $ecole = Ecole::findOrFail($ecole_id);
         $filieres = Filiere::where('ecole_id', $ecole_id)->get();
+        
         return view('candidatures.create', compact('ecole', 'filieres'));
     }
 
@@ -56,46 +61,11 @@ class CandidatureController extends Controller
                                    ->where('user_id', Auth::id())
                                    ->latest()
                                    ->get();
+        
         return view('candidatures.mes', compact('candidatures'));
     }
 
-    // ✅ Modifier une candidature
-    public function edit(Candidature $candidature)
-    {
-        // Vérifier que c'est bien la candidature de l'étudiant connecté
-        if ($candidature->user_id !== Auth::id()) {
-            abort(403);
-        }
-
-        $ecole = $candidature->ecole;
-        $filieres = Filiere::where('ecole_id', $ecole->id)->get();
-        return view('candidatures.edit', compact('candidature', 'ecole', 'filieres'));
-    }
-
-    // ✅ Mettre à jour une candidature
-    public function update(Request $request, Candidature $candidature)
-    {
-        if ($candidature->user_id !== Auth::id()) {
-            abort(403);
-        }
-
-        $request->validate([
-            'filiere_id'    => 'required|exists:filieres,id',
-            'niveau_etudes' => 'required|string',
-            'message'       => 'nullable|string|max:1000',
-        ]);
-
-        $candidature->update([
-            'filiere_id'    => $request->filiere_id,
-            'niveau_etudes' => $request->niveau_etudes,
-            'message'       => $request->message,
-        ]);
-
-        return redirect()->route('candidatures.mes')
-                         ->with('success', 'Candidature modifiée avec succès !');
-    }
-
-    // ✅ Supprimer une candidature
+    // Supprimer une candidature
     public function destroy(Candidature $candidature)
     {
         if ($candidature->user_id !== Auth::id()) {
@@ -103,8 +73,67 @@ class CandidatureController extends Controller
         }
 
         $candidature->delete();
+        return redirect()->route('candidatures.mes')->with('success', 'Candidature supprimée !');
+    }
 
-        return redirect()->route('candidatures.mes')
-                         ->with('success', 'Candidature supprimée avec succès !');
+
+    // ==========================================
+  
+    // ==========================================
+
+ 
+    public function indexAdmin(Request $request)
+    {
+        $statut = $request->get('statut');
+        $query = Candidature::with(['user', 'filiere', 'ecole']);
+
+        if (in_array($statut, ['en_attente', 'acceptee', 'refusee'])) {
+            $query->where('statut', $statut);
+        }
+
+        
+        $candidatures = $query->latest()->paginate(10);
+
+        
+        $total = Candidature::count();
+        $enAttente = Candidature::where('statut', 'en_attente')->count();
+        $acceptees = Candidature::where('statut', 'acceptee')->count();
+        $refusees = Candidature::where('statut', 'refusee')->count();
+
+        
+        return view('admin.candidatures.index', compact('candidatures', 'total', 'enAttente', 'acceptees', 'refusees'));
+    }
+
+    public function accepter($id)
+    {
+        $candidature = Candidature::findOrFail($id);
+        $candidature->update(['statut' => 'acceptee']);
+
+        return back()->with('success', 'La candidature a été acceptée !');
+    }
+
+    // رفض الترشيح
+    public function refuser(Request $request, $id)
+    {
+        $request->validate([
+            'message_refus' => 'required|string|max:1000'
+        ]);
+
+        $candidature = Candidature::findOrFail($id);
+        $candidature->update([
+            'statut' => 'refusee',
+            'message' => $request->message_refus 
+        ]);
+
+        return back()->with('success', 'La candidature a été refusée.');
+    }
+
+    // وضع في الانتظار
+    public function attente($id)
+    {
+        $candidature = Candidature::findOrFail($id);
+        $candidature->update(['statut' => 'en_attente']);
+
+        return back()->with('success', 'La candidature a été mise en attente.');
     }
 }
