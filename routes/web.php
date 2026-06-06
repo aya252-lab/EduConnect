@@ -55,14 +55,18 @@ Route::get('/dashboard', function () {
 // ==========================================
 Route::middleware(['auth', 'two-factor'])->prefix('admin')->name('admin.')->group(function () {
     
-    Route::get('/dashboard', function () {
-        return view('admin.dashboard');
-    })->name('dashboard');
+  // routes/web.php (السطر 58)
+Route::get('/dashboard', function () {
+    // كنجيبو كاع المدارس من الداتابيز باش الـ foreach لي ف الـ view ما تبقاش تعطي خطأ
+    $ecoles = \App\Models\Ecole::all(); 
+    
+    return view('dashboard', compact('ecoles'));
+})->name('dashboard');
 
     Route::resource('ecoles', AdminEcoleController::class);
     Route::resource('filieres', FiliereController::class);
 
-    
+    // Candidatures Admin
     Route::prefix('candidatures')->name('candidatures.')->controller(CandidatureController::class)->group(function () {
         Route::get('/', 'indexAdmin')->name('index'); 
         Route::patch('/{id}/accepter', 'accepter')->name('accepter');
@@ -103,14 +107,14 @@ Route::middleware('auth')->prefix('messages')->name('messages.')->controller(Mes
 // 6. Auth Group (Profile & Inscriptions)
 // ==========================================
 Route::middleware('auth')->group(function () {
-    // Profile
+    // Profile (أدمن + طالب)
     Route::controller(ProfileController::class)->prefix('profile')->name('profile.')->group(function () {
         Route::get('/', 'edit')->name('edit');
         Route::patch('/', 'update')->name('update');
         Route::delete('/', 'destroy')->name('destroy');
     });
 
-    // 🎓 Candidatures Étudiant (الخدمة ديال الطالب كتبقى هانية)
+    // 🎓 Candidatures Étudiant
     Route::controller(CandidatureController::class)->group(function () {
         Route::get('/postuler/{ecole_id}', 'create')->name('candidatures.create');
         Route::post('/postuler', 'store')->name('candidatures.store');
@@ -118,6 +122,7 @@ Route::middleware('auth')->group(function () {
     });
 });
 
+// 2FA Security
 Route::middleware('auth')->group(function () {
     Route::get('/2fa',         [TwoFactorController::class, 'show'])->name('2fa.show');
     Route::get('/2fa/send',    [TwoFactorController::class, 'send'])->name('2fa.send');

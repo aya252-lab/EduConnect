@@ -16,7 +16,7 @@
             color: #1a1a2e; 
         }
         .navbar { 
-            background: #1a1a2e !important; 
+            background: #110d26 !important; 
             padding: 12px 0; 
             border-bottom: none;
         }
@@ -81,6 +81,8 @@
             font-size: 13px;
             padding: 8px 12px;
             font-weight: 500;
+            display: flex;
+            align-items: center;
         }
         .dropdown-item:hover { background: #f3f0ff; color: #7c3aed; }
         .btn-violet {
@@ -96,15 +98,7 @@
         .btn-violet:hover { background: #6d28d9; }
         .navbar-toggler { border-color: rgba(255,255,255,0.3); }
         .navbar-toggler-icon { filter: invert(1); }
-        .badge-msg {
-            background: #ef4444;
-            color: white;
-            border-radius: 50%;
-            width: 18px; height: 18px;
-            font-size: 10px; font-weight: 700;
-            display: inline-flex; align-items: center; justify-content: center;
-            margin-left: 2px;
-        }
+        
         /* Footer */
         .site-footer {
             background: #0f0f1a;
@@ -156,9 +150,8 @@
 
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav mx-auto gap-1">
-                   
                     <li class="nav-item">
-                        <a class="nav-link {{ Route::is('ecoles.*') || Route::is('admin.ecoles.*') ? 'active' : '' }}" href="/admin/ecoles">
+                        <a class="nav-link {{ Route::is('admin.ecoles.*') ? 'active' : '' }}" href="{{ route('admin.ecoles.index') }}">
                             <i class="fas fa-university" style="font-size:13px;"></i> Universités
                         </a>
                     </li>
@@ -168,28 +161,18 @@
                         </a>
                     </li>
                   
-                    
-                    {{-- تجمعوا هنا الأزرار الخاصة بالمستخدم المسجل بلا تكرار --}}
                     @auth
                         <li class="nav-item">
-                            <a class="nav-link {{ Route::is('candidatures.*') ? 'active' : '' }}" href="{{ route('candidatures.mes') }}">
-                                <i class="fas fa-file-alt" style="font-size:13px;"></i> Mes Candidatures
+                            <a class="nav-link {{ Route::is('admin.candidatures.*') ? 'active' : '' }}" href="{{ route('admin.candidatures.index') }}">
+                                <i class="fas fa-file-alt" style="font-size:13px;"></i> Candidatures
                             </a>
                         </li>
                         
-                        @if(Auth::user()->role === 'admin')
-                            <li class="nav-item">
-                                <a class="nav-link {{ Route::is('admin.annonces.*') ? 'active' : '' }}" href="{{ route('admin.annonces.index') }}">
-                                    <i class="fas fa-bullhorn" style="font-size:13px;"></i> Annonces
-                                </a>
-                            </li>
-                        @else
-                            <li class="nav-item">
-                                <a class="nav-link {{ Route::is('messages.*') ? 'active' : '' }}" href="{{ route('messages.index') }}">
-                                    <i class="fas fa-comments" style="font-size:13px;"></i> Messages
-                                </a>
-                            </li>
-                        @endif
+                        <li class="nav-item">
+                            <a class="nav-link {{ Route::is('admin.annonces.*') ? 'active' : '' }}" href="{{ route('admin.annonces.index') }}">
+                                <i class="fas fa-bullhorn" style="font-size:13px;"></i> Annonces
+                            </a>
+                        </li>
                     @endauth
                 </ul>
 
@@ -208,34 +191,32 @@
                                 {{ Auth::user()->name }}
                                 <i class="fas fa-chevron-down" style="font-size:10px; opacity:0.7;"></i>
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow mt-2">
+                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow mt-2" aria-labelledby="dropdownUser">
                                 <li>
-                                    <a class="dropdown-item py-2" href="{{ route('dashboard') }}">
-                                        <i class="fas fa-th-large me-2" style="color:#7c3aed;"></i>Dashboard
+                                    <a class="dropdown-item py-2" href="{{ route('admin.dashboard') }}">
+                                        <i class="fas fa-th-large me-2" style="color:#7c3aed; width:15px;"></i>Dashboard
                                     </a>
                                 </li>
-                                @if(Auth::user()->role === 'admin')
                                 <li>
                                     <a class="dropdown-item py-2" href="{{ route('admin.messages.index') }}">
-                                        <i class="fas fa-comments me-2" style="color:#7c3aed;"></i>Messages
+                                        <i class="fas fa-comments me-2" style="color:#7c3aed; width:15px;"></i>Messages
                                     </a>
                                 </li>
                                 <li>
                                     <a class="dropdown-item py-2" href="{{ route('admin.candidatures.index') }}">
-                                        <i class="fas fa-file-alt me-2" style="color:#7c3aed;"></i>Candidatures
+                                        <i class="fas fa-file-alt me-2" style="color:#7c3aed; width:15px;"></i>Candidatures
                                     </a>
                                 </li>
-                                @endif
                                 <li>
                                     <a class="dropdown-item py-2" href="{{ route('profile.edit') }}">
-                                        <i class="fas fa-user-cog me-2" style="color:#7c3aed;"></i>Profil
+                                        <i class="fas fa-user-cog me-2" style="color:#7c3aed; width:15px;"></i>Profil
                                     </a>
                                 </li>
                                 <li><hr class="dropdown-divider opacity-25 my-1"></li>
                                 <li>
                                     <a class="dropdown-item py-2 text-danger" href="{{ route('logout') }}" 
                                        onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                                        <i class="fas fa-sign-out-alt me-2"></i>Déconnexion
+                                        <i class="fas fa-sign-out-alt me-2" style="width:15px;"></i>Déconnexion
                                     </a>
                                 </li>
                                 <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">@csrf</form>
@@ -254,7 +235,6 @@
     <footer class="site-footer">
         <div class="container">
             <div class="row g-4">
-
                 <div class="col-md-4">
                     <div class="brand mb-2">EDU<span>CONNECT</span></div>
                     <p style="color:rgba(255,255,255,0.5); font-size:13px; max-width:260px;">
@@ -265,31 +245,24 @@
                 <div class="col-md-4">
                     <h6>Liens rapides</h6>
                     <a href="{{ route('home') }}">Accueil</a>
-                    <a href="/admin/ecoles">Universités</a>
+                    <a href="{{ route('admin.ecoles.index') }}">Universités</a>
                     <a href="{{ route('admin.filieres.index') }}">Filières</a>
                     <a href="{{ route('contact') }}">Contact</a>
                     <a href="{{ route('apropos') }}">À propos</a>
-                    @auth
-                    <a href="{{ route('candidatures.mes') }}">Mes candidatures</a>
-                    @endauth
                 </div>
 
                 <div class="col-md-4">
                     <h6>Contact</h6>
                     <a href="mailto:contact@educonnect.com">
-                        <i class="fas fa-envelope me-2" style="color:#7c3aed;"></i>
-                        contact@educonnect.com
+                        <i class="fas fa-envelope me-2" style="color:#7c3aed;"></i> contact@educonnect.com
                     </a>
                     <a href="tel:+212600000000">
-                        <i class="fas fa-phone me-2" style="color:#7c3aed;"></i>
-                        +212 6 00 00 00 00
+                        <i class="fas fa-phone me-2" style="color:#7c3aed;"></i> +212 6 00 00 00 00
                     </a>
                     <a href="#">
-                        <i class="fas fa-map-marker-alt me-2" style="color:#7c3aed;"></i>
-                        Rabat, Maroc
+                        <i class="fas fa-map-marker-alt me-2" style="color:#7c3aed;"></i> Rabat, Maroc
                     </a>
                 </div>
-
             </div>
 
             <hr class="footer-divider">
@@ -300,7 +273,6 @@
         </div>
     </footer>
 
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
