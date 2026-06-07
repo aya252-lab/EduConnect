@@ -6,7 +6,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class Annonce extends Model
 {
-    protected $fillable = ['user_id', 'titre', 'contenu', 'type', 'active'];
+    protected $fillable = [
+        'user_id',
+        'titre',
+        'contenu',
+        'type',
+        'active',
+    ];
+
+    protected $casts = [
+        'active' => 'boolean',
+    ];
 
     public function admin()
     {

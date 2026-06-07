@@ -2,213 +2,287 @@
 
 @section('content')
 <style>
-    body {
-        background-color: #f8fafc;
+    :root {
+        --violet: #7c3aed;
+        --violet-light: #ede9fe;
+        --violet-mid: #a78bfa;
+        --dark: #0f172a;
+        --text: #334155;
+        --muted: #64748b;
+        --bg: #f8f7ff;
+        --border: #e5e7eb;
     }
 
-    /* زر العودة للرئيسية */
-    .btn-retour {
-        display: inline-flex;
-        align-items: center;
-        color: #7c3aed;
-        font-weight: 600;
-        text-decoration: none;
-        margin-top: 30px;
-        margin-bottom: 20px;
-        transition: 0.2s;
-    }
-    .btn-retour:hover {
-        color: #6d28d9;
-        transform: translateX(-3px);
-    }
-    
-    /* ستايل الكارت الاحترافي بحال screen 2 تماماً */
-    .school-card {
-        border-radius: 20px; 
-        background: white;
-        transition: 0.3s ease;
-        border: none;
-        overflow: hidden;
-    }
-    .school-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 20px 35px rgba(124, 58, 237, 0.08) !important;
-    }
-
-    /* حاوية الصورة */
-    .school-img-wrapper {
-        position: relative;
-        height: 180px;
-        width: 100%;
-        overflow: hidden;
-        background-color: #f1f5f9;
-    }
-    .school-img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-    
-    /* البادج الأحمر (Très sélective) */
-    .selective-badge {
-        position: absolute;
-        top: 15px;
-        right: 15px;
-        background-color: #fff0f0;
-        color: #ff4d4d;
-        padding: 4px 14px;
-        border-radius: 50px;
-        font-size: 0.75rem;
-        font-weight: 700;
-        box-shadow: 0 2px 8px rgba(255, 77, 77, 0.15);
-        z-index: 2;
-    }
-
-    /* مربع الحرف الأول البنفسجي */
-    .avatar-box {
-        width: 40px;
-        height: 40px;
-        background-color: #7c3aed;
+    /* Hero avec ton image de fond locale */
+    .index-hero {
+        background: linear-gradient(135deg, rgba(15,23,42,0.95) 0%, rgba(109,40,217,0.85) 100%),
+            url('{{ asset("images/bg-accueil.jpg") }}') center/cover;
+        padding: 70px 0 90px;
+        text-align: center;
         color: white;
-        border-radius: 10px;
+    }
+    .index-hero h1 { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.5px; }
+    .index-hero h1 span { color: #a78bfa; border-bottom: 3px solid rgba(167,139,250,0.4); }
+    .index-hero p   { color: rgba(255,255,255,0.6); font-size: 1rem; margin: 10px 0 0; }
+
+    /* Barre de recherche */
+    .search-bar {
+        background: white;
+        border-radius: 14px;
         display: flex;
         align-items: center;
-        justify-content: center;
-        font-weight: 700;
-        font-size: 1.1rem;
+        max-width: 640px;
+        margin: -28px auto 0;
+        padding: 7px 7px 7px 18px;
+        border: 1.5px solid var(--border);
+        box-shadow: 0 20px 60px rgba(124,58,237,0.13);
+        position: relative;
+        z-index: 20;
+        gap: 10px;
+    }
+    .search-bar input {
+        flex: 1; border: none; outline: none;
+        font-size: 1.4rem; color: var(--dark);
+        font-family: 'Poppins', sans-serif;
+        background: transparent;
+    }
+    .search-bar input::placeholder { color: #94a3b8; }
+    .search-bar button {
+        background: var(--violet); color: white;
+        border: none; border-radius: 9px;
+        padding: 10px 22px; font-weight: 700;
+        font-size: 1.4rem; cursor: pointer;
+        font-family: 'Poppins', sans-serif;
+        white-space: nowrap; transition: 0.2s;
+    }
+    .search-bar button:hover { background: #6d28d9; }
+
+    /* Filtres */
+    .filter-bar {
+        display: flex; gap: 10px; flex-wrap: wrap;
+        align-items: center; margin-bottom: 28px;
+    }
+    .filter-bar select {
+        border: 1.5px solid var(--border);
+        border-radius: 9px; padding: 10px 16px;
+        font-size: 1.4rem; color: var(--text);
+        font-family: 'Poppins', sans-serif;
+        background: white; cursor: pointer;
+        outline: none; transition: border-color 0.2s;
+    }
+    .filter-bar select:focus { border-color: var(--violet); }
+    .results-count {
+        font-size: 0.95rem; color: var(--muted);
+        margin-left: auto;
+    }
+
+    /* Cartes */
+    .ecole-card {
+        background: white;
+        border: 1.5px solid var(--border);
+        border-radius: 16px;
+        transition: all 0.22s ease;
+        height: 100%;
+    }
+    .ecole-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--violet);
+        box-shadow: 0 16px 40px rgba(124,58,237,0.1);
+    }
+    .card-avatar {
+        width: 46px; height: 46px;
+        border-radius: 10px;
+        background: var(--violet);
+        color: white; font-weight: 800;
+        font-size: 1rem;
+        display: flex; align-items: center; justify-content: center;
         flex-shrink: 0;
     }
+    .card-name { font-size: 1.15rem; font-weight: 700; color: var(--dark); margin: 0; }
+    .card-city { font-size: 1rem; color: var(--muted); margin: 0; }
+    .stat-pill {
+        background: var(--bg);
+        border-radius: 8px; padding: 10px;
+        text-align: center; flex: 1;
+    }
+    .stat-pill .val { font-size: 1rem; font-weight: 700; display: block; }
+    .stat-pill .lbl { font-size: 0.85rem; color: var(--muted); display: block; margin-top: 2px; }
+    .card-btn {
+        display: flex; align-items: center; justify-content: space-between;
+        background: var(--bg); color: var(--violet);
+        border: 1.5px solid var(--border);
+        border-radius: 9px; padding: 10px 16px;
+        font-weight: 600; font-size: 1rem;
+        text-decoration: none; transition: 0.2s;
+    }
+    .ecole-card:hover .card-btn {
+        background: var(--violet); color: white; border-color: var(--violet);
+    }
 
-    /* مربعات الإحصائيات الصغيرة */
-    .stat-mini-box {
-        background-color: #f8fafc;
-        border-radius: 10px;
-        padding: 8px 5px;
-        text-align: center;
-        flex: 1;
-    }
-    .stat-mini-num {
-        font-size: 0.85rem;
-        font-weight: 800;
-        color: #7c3aed;
-    }
-    .stat-mini-label {
-        font-size: 0.7rem;
-        color: #94a3b8;
-        margin-bottom: 0;
-        font-weight: 500;
+    /* Pagination */
+    .page-link { border-radius: 8px !important; font-family: 'Poppins', sans-serif; }
+    .page-item.active .page-link {
+        background: var(--violet) !important;
+        border-color: var(--violet) !important;
     }
 
-    /* زر اكتشاف الجامعة البنفسجي الخفيف */
-    .btn-discover {
-        background-color: #f5f3ff;
-        color: #7c3aed;
-        border: none;
-        border-radius: 12px;
-        font-weight: 600;
-        font-size: 0.85rem;
-        padding: 12px;
-        transition: 0.2s;
-        text-decoration: none;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-        width: 100%;
+    /* Badge taux */
+    .badge-taux {
+        font-size: 0.85rem; font-weight: 700;
+        padding: 4px 11px; border-radius: 20px;
     }
-    .btn-discover:hover {
-        background-color: #7c3aed;
-        color: white;
-    }
+    .badge-taux.low  { background: #fef2f2; color: #dc2626; }
+    .badge-taux.mid  { background: #fff7ed; color: #d97706; }
+    .badge-taux.high { background: #f0fdf4; color: #16a34a; }
 </style>
 
-<div class="container py-4">
-    <a href="{{ route('home') }}" class="btn-retour">← Retour à l'accueil</a>
+{{-- Hero --}}
+<section class="index-hero">
+    <div class="container">
+        <p style="color:#a78bfa; font-size:0.85rem; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; margin-bottom:12px;">
+            {{ $ecoles->total() }} universités disponibles
+        </p>
+        <h1>Trouvez votre université <span>idéale</span></h1>
+        <p>Les meilleures institutions américaines, toutes les informations en un seul endroit</p>
+    </div>
+</section>
 
-    <h4 class="fw-bold mb-4 mt-2" style="color: #1a237e;">Nos écoles partenaires</h4>
-    
-    <div class="row g-4">
-        @forelse($ecoles as $ecole)
-        <div class="col-md-4 col-sm-6">
-            <div class="card border-0 shadow-sm h-100 school-card">
-                
-                <div class="school-img-wrapper">
-                    @php
-                        $slug = Str::slug($ecole->nom);
-                        
-                        // صور جامعات حقيقية باستعمال خدمة Picsum المضمونة للمطورين واللي كتدوز من أي جدار حماية
-                        if (str_contains($slug, 'harvard')) {
-                            $imgId = '1067'; // صورة بناية كلاسيكية كتشبه لهارفارد
-                        } elseif (str_contains($slug, 'stanford')) {
-                            $imgId = '122';  // صورة طبيعة وبنايات جامعة
-                        } elseif (str_contains($slug, 'mit')) {
-                            $imgId = '445';  // تكنولوجيا وهندسة
-                        } elseif (str_contains($slug, 'yale')) {
-                            $imgId = '903';  // مكتبة وبناية تاريخية
-                        } elseif (str_contains($slug, 'princeton')) {
-                            $imgId = '815';
-                        } elseif (str_contains($slug, 'columbia')) {
-                            $imgId = '684';
-                        } else {
-                            $imgId = '180';  // صورة أكاديمية عامة
-                        }
-                        
-                        $imageUrl = "https://picsum.photos/id/{$imgId}/600/400";
-                    @endphp
+{{-- Barre de recherche --}}
+<div class="container" style="position:relative; z-index:20;">
+    <form action="{{ route('ecoles.index') }}" method="GET" class="search-bar">
+        <i class="fas fa-search" style="color:#94a3b8; font-size:0.85rem; flex-shrink:0;"></i>
+        <input type="text" name="search"
+               placeholder="Université ou ville (ex: Harvard, New York...)"
+               value="{{ request('search') }}">
+        <button type="submit">
+            <i class="fas fa-search me-1"></i> Rechercher
+        </button>
+    </form>
+</div>
 
-                    @if($ecole->image)
-                        <img src="{{ asset('images/ecoles/' . $ecole->image) }}" class="school-img" alt="{{ $ecole->nom }}">
-                    @else
-                        <img src="{{ $imageUrl }}" 
-                             class="school-img" 
-                             alt="{{ $ecole->nom }}"
-                             onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'600\' height=\'400\' style=\'background:linear-gradient(135deg, %237c3aed, %231a237e);\'><text x=\'50%\' y=\'50%\' font-family=\'sans-serif\' font-weight=\'bold\' font-size=\'24\' fill=\'white\' text-anchor=\'middle\'>{{ $ecole->nom }}</text></svg>'">
-                    @endif
-                    <span class="selective-badge">Très sélective</span>
-                </div>
+{{-- Contenu principal --}}
+<div class="container py-5">
 
-                <div class="card-body p-4 d-flex flex-column">
-                    <div class="d-flex gap-3 align-items-start mb-3">
-                        <div class="avatar-box">
-                            {{ strtoupper(substr($ecole->nom, 0, 1)) }}
-                        </div>
-                        <div>
-                            <h6 class="fw-bold mb-1" style="color: #1e293b; font-size: 1.05rem;">{{ $ecole->nom }}</h6>
-                            <span class="small text-muted d-block">
-                                <i class="fas fa-map-marker-alt text-muted me-1"></i>{{ $ecole->ville }}, USA
-                            </span>
-                        </div>
-                    </div>
+    {{-- Filtres --}}
+    <form action="{{ route('ecoles.index') }}" method="GET" id="filterForm">
+        <input type="hidden" name="search" value="{{ request('search') }}">
+        <div class="filter-bar">
+            <select name="tri" onchange="document.getElementById('filterForm').submit()">
+                <option value="">Trier par</option>
+                <option value="taux_asc"   {{ request('tri') == 'taux_asc'   ? 'selected' : '' }}>Taux d'admission ↑</option>
+                <option value="taux_desc"  {{ request('tri') == 'taux_desc'  ? 'selected' : '' }}>Taux d'admission ↓</option>
+                <option value="frais_asc"  {{ request('tri') == 'frais_asc'  ? 'selected' : '' }}>Frais les moins chers</option>
+                <option value="frais_desc" {{ request('tri') == 'frais_desc' ? 'selected' : '' }}>Frais les plus élevés</option>
+                <option value="nom_asc"    {{ request('tri') == 'nom_asc'    ? 'selected' : '' }}>Nom A → Z</option>
+            </select>
+
+            <select name="frais_max" onchange="document.getElementById('filterForm').submit()">
+                <option value="">Budget max</option>
+                <option value="30000" {{ request('frais_max') == '30000' ? 'selected' : '' }}>- de $30k/an</option>
+                <option value="40000" {{ request('frais_max') == '40000' ? 'selected' : '' }}>- de $40k/an</option>
+                <option value="50000" {{ request('frais_max') == '50000' ? 'selected' : '' }}>- de $50k/an</option>
+                <option value="65000" {{ request('frais_max') == '65000' ? 'selected' : '' }}>- de $65k/an</option>
+            </select>
+
+            <select name="taux_min" onchange="document.getElementById('filterForm').submit()">
+                <option value="">Taux d'admission</option>
+                <option value="50" {{ request('taux_min') == '50' ? 'selected' : '' }}>+ de 50% (accessible)</option>
+                <option value="20" {{ request('taux_min') == '20' ? 'selected' : '' }}>+ de 20% (modéré)</option>
+                <option value="0"  {{ request('taux_min') == '0'  ? 'selected' : '' }}>Tous niveaux</option>
+            </select>
+
+            @if(request()->hasAny(['search','tri','frais_max','taux_min']))
+                <a href="{{ route('ecoles.index') }}"
+                   style="font-size:1rem; color:var(--violet); text-decoration:none; font-weight:600;">
+                    <i class="fas fa-times me-1"></i> Réinitialiser
+                </a>
+            @endif
+
+            <span class="results-count">
+                {{ $ecoles->total() }} université{{ $ecoles->total() > 1 ? 's' : '' }} trouvée{{ $ecoles->total() > 1 ? 's' : '' }}
+            </span>
+        </div>
+    </form>
+
+    {{-- Grille --}}
+    @if($ecoles->isEmpty())
+        <div class="text-center py-5">
+            <i class="fas fa-university fa-3x mb-3" style="color:#ddd6fe;"></i>
+            <h5 style="color:var(--muted);">Aucune université trouvée</h5>
+            <a href="{{ route('ecoles.index') }}" class="btn-violet mt-3 d-inline-block" style="padding:10px 24px; border-radius:9px; background:var(--violet); color:white; text-decoration:none; font-weight:700;">
+                Voir toutes les universités
+            </a>
+        </div>
+    @else
+        <div class="row g-4">
+            @foreach($ecoles as $ecole)
+                @php
+                    $t = $ecole->taux_admission;
+                    $tauxClass = $t <= 10 ? 'low' : ($t <= 30 ? 'mid' : 'high');
+                    $tauxLabel = $t <= 10 ? 'Très sélective' : ($t <= 30 ? 'Sélective' : 'Accessible');
                     
-                    <div class="d-flex gap-2 mb-4 mt-2">
-                        <div class="stat-mini-box">
-                            <div class="stat-mini-num">5%</div>
-                            <p class="stat-mini-label">Admission</p>
+                    // Récupération de la première lettre pour l'avatar (Sécurisé sans l'extension PHP intl)
+                    $firstLetter = substr($ecole->nom, 0, 1);
+                    $firstLetter = strtolower(iconv('UTF-8', 'ASCII//TRANSLIT', $firstLetter));
+
+                    // Si l'école possède une photo spécifique en base de données, on la prend, sinon on met ton image locale par défaut
+                    $photoUrl = $ecole->photo ? asset('storage/' . $ecole->photo) : asset('images/campus-default.jpg');
+                @endphp
+                <div class="col-lg-4 col-md-6">
+                    <div class="ecole-card p-4">
+
+                        {{-- Image de l'université --}}
+                        <div style="height:160px; border-radius:12px; overflow:hidden; margin-bottom:16px; position:relative;">
+                            <img src="{{ $photoUrl }}"
+                                 alt="{{ $ecole->nom }}"
+                                 style="width:100%; height:100%; object-fit:cover;"
+                                 onerror="this.src='{{ asset('images/campus-default.jpg') }}'">
+                            <div style="position:absolute; top:10px; right:10px;">
+                                <span class="badge-taux {{ $tauxClass }}">{{ $tauxLabel }}</span>
+                            </div>
                         </div>
-                        <div class="stat-mini-box">
-                            <div class="stat-mini-num">$59k</div>
-                            <p class="stat-mini-label">Frais / an</p>
+
+                        {{-- Header --}}
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="card-avatar">{{ strtoupper($firstLetter) }}</div>
+                            <div style="flex:1; min-width:0;">
+                                <p class="card-name">{{ $ecole->nom }}</p>
+                                <p class="card-city">
+                                    <i class="fas fa-location-dot me-1"></i>{{ $ecole->ville }}, USA
+                                </p>
+                            </div>
                         </div>
-                        <div class="stat-mini-box">
-                            <div class="stat-mini-num">96%</div>
-                            <p class="stat-mini-label">Diplomation</p>
+
+                        {{-- Stats --}}
+                        <div class="d-flex gap-2 mb-4">
+                            <div class="stat-pill">
+                                <span class="val" style="color:var(--violet);">{{ $ecole->taux_admission }}%</span>
+                                <span class="lbl">Admission</span>
+                            </div>
+                            <div class="stat-pill">
+                                <span class="val" style="color:#059669;">${{ number_format($ecole->frais_scolarite / 1000, 0) }}k</span>
+                                <span class="lbl">Frais /an</span>
+                            </div>
+                            <div class="stat-pill">
+                                <span class="val" style="color:#0f172a;">{{ $ecole->nb_diplomes ?? 'N/A' }}{{ $ecole->nb_diplomes ? '%' : '' }}</span>
+                                <span class="lbl">Diplomation</span>
+                            </div>
                         </div>
-                    </div>
-                    
-                    <div class="mt-auto">
-                        <a href="{{ route('ecoles.show', $ecole->id) }}" class="btn-discover">
-                            Découvrir l'université <i class="fas fa-arrow-right"></i>
+
+                        {{-- Bouton --}}
+                        <a href="{{ route('ecoles.show', $ecole->id) }}" class="card-btn">
+                            <span>Découvrir l'université</span>
+                            <i class="fas fa-arrow-right" style="font-size:0.8rem;"></i>
                         </a>
                     </div>
                 </div>
+            @endforeach
+        </div>
 
-            </div>
+        {{-- Pagination --}}
+        <div class="d-flex justify-content-center mt-5">
+            {{ $ecoles->appends(request()->query())->links() }}
         </div>
-        @empty
-        <div class="col-12 text-center py-5 text-muted">
-            <p>Aucune école trouvée.</p>
-        </div>
-        @endforelse
-    </div>
+    @endif
 </div>
 @endsection

@@ -1,130 +1,123 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\CandidatureController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\EcoleController;
-use App\Http\Controllers\FiliereController;
-use App\Http\Controllers\CandidatureController; 
-use App\Http\Controllers\AnnonceController;
-use App\Http\Controllers\ContactController;
-use App\Http\Controllers\MessageController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\TwoFactorController;
+use App\Http\Controllers\SauvegardeController;
 use App\Http\Controllers\Admin\AdminEcoleController;
-use App\Http\Controllers\Admin\MessageController as AdminMessageController;
+use App\Http\Controllers\Admin\CandidatureController as AdminCandidatureController;
+use App\Http\Controllers\Admin\FiliereController as AdminFiliereController;
+use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\AnnonceController as AdminAnnonceController;
-use App\Http\Controllers\Auth\TwoFactorController;
-use Illuminate\Support\Facades\Route;
 
-// ==========================================
-// 1. Routes Publiques (L-Page d'accueil o les infos)
-// ==========================================
-Route::get('/', [EcoleController::class, 'home'])->name('home');
+// ─────────────────────────────────────────────────────────────────────────────
+// 1. Pages Publiques
+// ─────────────────────────────────────────────────────────────────────────────
+Route::get('/', fn() => view('welcome'));
+Route::get('/ecoles', [EcoleController::class, 'index'])->name('ecoles.index');
+Route::get('/ecoles/{ecole}', [EcoleController::class, 'show'])->name('ecoles.show');
+Route::get('/apropos', fn() => view('apropos'))->name('apropos');
+Route::get('/contact', fn() => view('contact'))->name('contact');
+Route::post('/contact', [ContactController::class, 'send'])->name('contact.send');
 
-Route::view('/visa-etudiant', 'pages.visa')->name('visa.info');
-Route::view('/arrivee-usa', 'pages.arrivee')->name('arrivee.info');
-Route::view('/apropos', 'pages.apropos')->name('apropos');
+// Annonces publiques
+Route::get('/annonces', function () {
+    $annonces = \App\Models\Annonce::where('active', true)->latest()->get();
+    return view('annonces.index', compact('annonces'));
+})->name('annonces.index');
 
-// Contact (هادي الخدمة العادية د صاحبتك كتبقى ف تيساع)
-Route::get('/contact', function() {
-    return view('pages.contact');
-})->name('contact');
-Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
-
-// Annonces
-Route::get('/annonces', [AnnonceController::class, 'index'])->name('annonces.liste');
-
-
-// ==========================================
-// 2. Ecoles pour les Etudiants 
-// ==========================================
-Route::prefix('ecoles-list')->name('ecoles.')->group(function () {
-    Route::get('/', [EcoleController::class, 'index'])->name('index'); 
-    Route::get('/{ecole}', [EcoleController::class, 'show'])->name('show');
+// API Autocomplete écoles
+Route::get('/api/ecoles/search', function (\Illuminate\Http\Request $request) {
+    return response()->json(
+        \App\Models\Ecole::where('nom', 'like', $request->input('q', '') . '%')
+            ->orWhere('ville', 'like', $request->input('q', '') . '%')
+            ->select('id', 'nom', 'ville')
+            ->limit(6)
+            ->get()
+    );
 });
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 2. Authentification 2FA (accessible après login, avant dashboard)
+// ─────────────────────────────────────────────────────────────────────────────
+Route::middleware(['auth'])->group(function () {
+    Route::get('/2fa', [TwoFactorController::class, 'show'])->name('2fa.show');
+    Route::post('/2fa', [TwoFactorController::class, 'verify'])->name('2fa.verify');
+    Route::post('/2fa/resend', [TwoFactorController::class, 'resend'])->name('2fa.resend');
+});
 
-// ==========================================
-// 3. Dashboard Général
-// ==========================================
-Route::get('/dashboard', function () {
-    $ecoles = \App\Models\Ecole::all();
-    return view('dashboard', compact('ecoles'));
-})->middleware(['auth', 'verified'])->name('dashboard');
+// ─────────────────────────────────────────────────────────────────────────────
+// 3. Espace Étudiant (auth + verified)
+// ─────────────────────────────────────────────────────────────────────────────
+Route::middleware(['auth', 'verified'])->group(function () {
 
+    // Dashboard étudiant
+    Route::get('/dashboard', [CandidatureController::class, 'dashboard'])->name('dashboard');
 
-// ==========================================
-// 4. Routes Admin (Espace Gestion)
-// ==========================================
-Route::middleware(['auth', 'two-factor'])->prefix('admin')->name('admin.')->group(function () {
-    
-    Route::get('/dashboard', function () {
-        $ecoles = \App\Models\Ecole::all(); 
-        return view('dashboard', compact('ecoles'));
-    })->name('dashboard');
+    // Profil
+    Route::controller(ProfileController::class)->group(function () {
+        Route::get('/profile', 'edit')->name('profile.edit');
+        Route::patch('/profile', 'update')->name('profile.update');
+        Route::delete('/profile', 'destroy')->name('profile.destroy');
+    });
 
+    // Candidatures
+    Route::get('/postuler/{ecole_id}', [CandidatureController::class, 'create'])->name('candidatures.create');
+    Route::post('/postuler', [CandidatureController::class, 'store'])->middleware('throttle:5,1')->name('candidatures.store');
+    Route::get('/mes-candidatures', [CandidatureController::class, 'mes'])->name('candidatures.mes');
+    Route::get('/candidatures/{id}/edit', [CandidatureController::class, 'edit'])->name('candidatures.edit');
+    Route::put('/candidatures/{id}', [CandidatureController::class, 'update'])->name('candidatures.update');
+    Route::delete('/candidatures/{id}', [CandidatureController::class, 'destroy'])->name('candidatures.destroy');
+
+    // Favoris / Sauvegardes
+    Route::post('/sauvegarder/{filiere_id}', [SauvegardeController::class, 'toggle'])->name('sauvegardes.toggle');
+    Route::get('/mes-favoris', [SauvegardeController::class, 'index'])->name('sauvegardes.index');
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 4. Espace Admin
+// ─────────────────────────────────────────────────────────────────────────────
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+
+    // Dashboard
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+
+    // Gestion Écoles
     Route::resource('ecoles', AdminEcoleController::class);
-    Route::resource('filieres', FiliereController::class);
 
-    // Candidatures Admin
-    Route::prefix('candidatures')->name('candidatures.')->controller(CandidatureController::class)->group(function () {
-        Route::get('/', 'indexAdmin')->name('index'); 
-        Route::patch('/{id}/accepter', 'accepter')->name('accepter');
-        Route::patch('/{id}/refuser', 'refuser')->name('refuser');
-        Route::patch('/{id}/attente', 'attente')->name('attente');
+    // Gestion Filières
+    Route::resource('filieres', AdminFiliereController::class);
+    Route::patch('/filieres/{id}/toggle', [AdminFiliereController::class, 'toggleActive'])->name('filieres.toggle');
+
+    // Gestion Candidatures
+    Route::prefix('candidatures')->name('candidatures.')->group(function () {
+        Route::get('/', [AdminCandidatureController::class, 'index'])->name('index');
+        Route::get('/{candidature}', [AdminCandidatureController::class, 'show'])->name('show');
+        Route::patch('/{candidature}/accepter', [AdminCandidatureController::class, 'accepter'])->name('accepter');
+        Route::patch('/{candidature}/refuser', [AdminCandidatureController::class, 'refuser'])->name('refuser');
+        Route::patch('/{candidature}/attente', [AdminCandidatureController::class, 'attente'])->name('attente');
+        Route::get('/{candidature}/document', [AdminCandidatureController::class, 'downloadDocument'])->name('document');
     });
 
-    Route::delete('/candidatures/{candidature}', [CandidatureController::class, 'destroy'])->name('candidatures.destroy');
-
-    // 👑 الـ Emails ديالك (تفرزو بالـ prefix والـ name باش ما يتخلطوش مع حتى شي حاجة أخرى)
-    Route::prefix('emails')->name('emails.')->controller(AdminMessageController::class)->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::get('/{user}', 'conversation')->name('conversation');
-        Route::post('/{user}/envoyer', 'envoyer')->name('envoyer');
+    // Messagerie Admin ↔ Étudiants
+    Route::prefix('messages')->name('messages.')->group(function () {
+        Route::get('/', [MessageController::class, 'index'])->name('index');
+        Route::get('/{user}', [MessageController::class, 'conversation'])->name('conversation');
+        Route::post('/{user}/envoyer', [MessageController::class, 'envoyer'])->name('envoyer');
     });
 
-    // Annonces admin
-    Route::prefix('annonces')->name('annonces.')->controller(AdminAnnonceController::class)->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::get('/create', 'create')->name('create');
-        Route::post('/', 'store')->name('store');
-        Route::patch('/{annonce}/toggle', 'toggle')->name('toggle');
-        Route::delete('/{annonce}', 'destroy')->name('destroy');
+    // Annonces
+    Route::prefix('annonces')->name('annonces.')->group(function () {
+        Route::get('/', [AdminAnnonceController::class, 'index'])->name('index');
+        Route::get('/create', [AdminAnnonceController::class, 'create'])->name('create');
+        Route::post('/', [AdminAnnonceController::class, 'store'])->name('store');
+        Route::patch('/{annonce}/toggle', [AdminAnnonceController::class, 'toggle'])->name('toggle');
+        Route::delete('/{annonce}', [AdminAnnonceController::class, 'destroy'])->name('destroy');
     });
-});
-
-
-// ==========================================
-// 5. Messages Étudiant 
-// ==========================================
-Route::middleware('auth')->prefix('messages')->name('messages.')->controller(MessageController::class)->group(function () {
-    Route::get('/', 'index')->name('index');
-    Route::post('/envoyer', 'envoyer')->name('envoyer');
-});
-
-
-// ==========================================
-// 6. Auth Group (Profile & Inscriptions)
-// ==========================================
-Route::middleware('auth')->group(function () {
-    // Profile (أدمن + طالب)
-    Route::controller(ProfileController::class)->prefix('profile')->name('profile.')->group(function () {
-        Route::get('/', 'edit')->name('edit');
-        Route::patch('/', 'update')->name('update');
-        Route::delete('/', 'destroy')->name('destroy');
-    });
-
-    // 🎓 Candidatures Étudiant
-    Route::controller(CandidatureController::class)->group(function () {
-        Route::get('/postuler/{ecole_id}', 'create')->name('candidatures.create');
-        Route::post('/postuler', 'store')->name('candidatures.store');
-        Route::get('/mes-candidatures', 'mes')->name('candidatures.mes');
-    });
-});
-
-// 2FA Security
-Route::middleware('auth')->group(function () {
-    Route::get('/2fa',         [TwoFactorController::class, 'show'])->name('2fa.show');
-    Route::get('/2fa/send',    [TwoFactorController::class, 'send'])->name('2fa.send');
-    Route::post('/2fa/verify', [TwoFactorController::class, 'verify'])->name('2fa.verify');
-    Route::get('/2fa/resend',  [TwoFactorController::class, 'resend'])->name('2fa.resend');
 });
 
 require __DIR__.'/auth.php';

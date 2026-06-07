@@ -2,25 +2,23 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Ecole extends Model
 {
-    use HasFactory;
-
-    // Darouri had s-miyat i-kounou hna nichan kif l-Seeder
     protected $fillable = [
-        'nom', 
+        'nom',
+        'description',
         'ville',
-        'etat', 
-        'pays', 
-        'frais_scolarite', 
-        'taux_admission', 
-        'description', 
-        'image', 
-        'nb_etudiants', 
-        'site_web', 
+        'etat',          // ✅ Ajouté
+        'pays',
+        'image',
+        'frais_scolarite',
+        'taux_admission',
+        'nb_etudiants',
+        'nb_diplomes',
+        'site_web',
+        'conditions',
     ];
 
     public function filieres()

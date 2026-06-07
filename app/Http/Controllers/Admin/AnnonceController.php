@@ -9,20 +9,17 @@ use Illuminate\Support\Facades\Auth;
 
 class AnnonceController extends Controller
 {
-    // Liste des annonces
     public function index()
     {
         $annonces = Annonce::latest()->paginate(10);
         return view('admin.annonces.index', compact('annonces'));
     }
 
-    // Formulaire création
     public function create()
     {
         return view('admin.annonces.create');
     }
 
-    // Enregistrer
     public function store(Request $request)
     {
         $request->validate([
@@ -40,20 +37,18 @@ class AnnonceController extends Controller
         ]);
 
         return redirect()->route('admin.annonces.index')
-                         ->with('success', '✅ Annonce publiée !');
+            ->with('success', '✅ Annonce publiée avec succès !');
     }
 
-    // Activer / Désactiver
     public function toggle(Annonce $annonce)
     {
         $annonce->update(['active' => !$annonce->active]);
-        return back()->with('success', 'Statut modifié !');
+        return back()->with('success', 'Statut de l\'annonce modifié.');
     }
 
-    // Supprimer
     public function destroy(Annonce $annonce)
     {
         $annonce->delete();
-        return back()->with('success', '🗑️ Annonce supprimée !');
+        return back()->with('success', '🗑️ Annonce supprimée.');
     }
 }

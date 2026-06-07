@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -6,10 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 class Message extends Model
 {
     protected $fillable = [
-        'from_user_id', 
-        'to_user_id', 
-        'contenu', 
-        'lu'
+        'from_user_id',
+        'to_user_id',
+        'contenu',
+        'lu',
+    ];
+
+    protected $casts = [
+        'lu' => 'boolean',
     ];
 
     public function expediteur()
@@ -21,15 +26,4 @@ class Message extends Model
     {
         return $this->belongsTo(User::class, 'to_user_id');
     }
-
-    
-public function messagesEnvoyes()
-{
-    return $this->hasMany(Message::class, 'from_user_id');
-}
-
-public function messagesRecus()
-{
-    return $this->hasMany(Message::class, 'to_user_id');
-}
 }
