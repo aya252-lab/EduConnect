@@ -22,7 +22,7 @@ Route::view('/visa-etudiant', 'pages.visa')->name('visa.info');
 Route::view('/arrivee-usa', 'pages.arrivee')->name('arrivee.info');
 Route::view('/apropos', 'pages.apropos')->name('apropos');
 
-// Contact
+// Contact (هادي الخدمة العادية د صاحبتك كتبقى ف تيساع)
 Route::get('/contact', function() {
     return view('pages.contact');
 })->name('contact');
@@ -55,13 +55,10 @@ Route::get('/dashboard', function () {
 // ==========================================
 Route::middleware(['auth', 'two-factor'])->prefix('admin')->name('admin.')->group(function () {
     
-  // routes/web.php (السطر 58)
-Route::get('/dashboard', function () {
-    // كنجيبو كاع المدارس من الداتابيز باش الـ foreach لي ف الـ view ما تبقاش تعطي خطأ
-    $ecoles = \App\Models\Ecole::all(); 
-    
-    return view('dashboard', compact('ecoles'));
-})->name('dashboard');
+    Route::get('/dashboard', function () {
+        $ecoles = \App\Models\Ecole::all(); 
+        return view('dashboard', compact('ecoles'));
+    })->name('dashboard');
 
     Route::resource('ecoles', AdminEcoleController::class);
     Route::resource('filieres', FiliereController::class);
@@ -76,8 +73,8 @@ Route::get('/dashboard', function () {
 
     Route::delete('/candidatures/{candidature}', [CandidatureController::class, 'destroy'])->name('candidatures.destroy');
 
-    // Messages admin
-    Route::prefix('messages')->name('messages.')->controller(AdminMessageController::class)->group(function () {
+    // 👑 الـ Emails ديالك (تفرزو بالـ prefix والـ name باش ما يتخلطوش مع حتى شي حاجة أخرى)
+    Route::prefix('emails')->name('emails.')->controller(AdminMessageController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/{user}', 'conversation')->name('conversation');
         Route::post('/{user}/envoyer', 'envoyer')->name('envoyer');

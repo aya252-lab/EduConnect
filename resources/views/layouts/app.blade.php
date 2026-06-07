@@ -173,6 +173,20 @@
                                 <i class="fas fa-bullhorn" style="font-size:13px;"></i> Annonces
                             </a>
                         </li>
+
+                        @if(auth()->user()->is_admin)
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('admin.emails.*') ? 'active' : '' }}" href="{{ route('admin.emails.index') }}">
+                                    <i class="fas fa-envelope" style="font-size:13px;"></i> Contact
+                                </a>
+                            </li>
+                        @else
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('messages.*') ? 'active' : '' }}" href="{{ route('messages.index') }}">
+                                    <i class="fas fa-comments" style="font-size:13px;"></i> Messagerie
+                                </a>
+                            </li>
+                        @endif 
                     @endauth
                 </ul>
 
@@ -192,16 +206,15 @@
                                 <i class="fas fa-chevron-down" style="font-size:10px; opacity:0.7;"></i>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end border-0 shadow mt-2" aria-labelledby="dropdownUser">
-                                <li>
-                                    <a class="dropdown-item py-2" href="{{ route('admin.dashboard') }}">
-                                        <i class="fas fa-th-large me-2" style="color:#7c3aed; width:15px;"></i>Dashboard
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item py-2" href="{{ route('admin.messages.index') }}">
-                                        <i class="fas fa-comments me-2" style="color:#7c3aed; width:15px;"></i>Messages
-                                    </a>
-                                </li>
+                                
+                                @if(auth()->user()->is_admin)
+                                    <li>
+                                        <a class="dropdown-item py-2" href="{{ route('admin.dashboard') }}">
+                                            <i class="fas fa-th-large me-2" style="color:#7c3aed; width:15px;"></i>Dashboard
+                                        </a>
+                                    </li>
+                                @endif
+
                                 <li>
                                     <a class="dropdown-item py-2" href="{{ route('admin.candidatures.index') }}">
                                         <i class="fas fa-file-alt me-2" style="color:#7c3aed; width:15px;"></i>Candidatures
@@ -247,7 +260,17 @@
                     <a href="{{ route('home') }}">Accueil</a>
                     <a href="{{ route('admin.ecoles.index') }}">Universités</a>
                     <a href="{{ route('admin.filieres.index') }}">Filières</a>
-                    <a href="{{ route('contact') }}">Contact</a>
+                    
+                    @auth
+                        @if(auth()->user()->is_admin)
+                            <a href="{{ route('admin.emails.index') }}">Contact</a>
+                        @else
+                            <a href="{{ route('messages.index') }}">Messagerie</a>
+                        @endif
+                    @else
+                        <a href="{{ route('contact') }}">Contact</a>
+                    @endauth
+                    
                     <a href="{{ route('apropos') }}">À propos</a>
                 </div>
 
