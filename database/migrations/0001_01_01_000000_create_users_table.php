@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-       Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name'); 
+            // Informations personnelles
+            $table->string('nom'); 
+            $table->string('prenom');
             $table->string('email')->unique();
             $table->string('telephone')->nullable();
             

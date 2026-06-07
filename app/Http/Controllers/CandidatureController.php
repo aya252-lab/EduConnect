@@ -2,138 +2,154 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Controller;
 use App\Models\Candidature;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use App\Models\Ecole;
 use App\Models\Filiere;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class CandidatureController extends Controller
 {
-    // ==========================================
-    // (Etudiant)
-    // ==========================================
-
-    // Afficher le formulaire de candidature
-    public function create($ecole_id)
+    /**
+     * Dashboard étudiant
+     */
+    public function dashboard()
     {
-        $ecole = Ecole::findOrFail($ecole_id);
-        $filieres = Filiere::where('ecole_id', $ecole_id)->get();
-        
-        return view('candidatures.create', compact('ecole', 'filieres'));
+        $candidatures = Candidature::where('user_id', Auth::id())
+            ->with(['ecole', 'filiere'])
+            ->latest()
+            ->get();
+
+        return view('dashboard', compact('candidatures'));
     }
 
-    // Enregistrer la candidature
-    public function store(Request $request)
-    {
-        $request->validate([
-            'ecole_id'      => 'required|exists:ecoles,id',
-            'filiere_id'    => 'required|exists:filieres,id',
-            'niveau_etudes' => 'required|string',
-            'message'       => 'nullable|string|max:1000',
-        ]);
-
-        $existe = Candidature::where('user_id', Auth::id())
-                             ->where('ecole_id', $request->ecole_id)
-                             ->where('filiere_id', $request->filiere_id)
-                             ->exists();
-
-        if ($existe) {
-            return redirect()->back()->with('error', 'Vous avez déjà postulé à cette filière.');
-        }
-
-        Candidature::create([
-            'user_id'       => Auth::id(),
-            'ecole_id'      => $request->ecole_id,
-            'filiere_id'    => $request->filiere_id,
-            'niveau_etudes' => $request->niveau_etudes,
-            'message'       => $request->message,
-            'statut'        => 'en_attente',
-        ]);
-
-        return redirect()->route('candidatures.mes')->with('success', 'Votre candidature a été envoyée avec succès !');
-    }
-
-    // Voir les candidatures de l'étudiant connecté
+    /**
+     * Mes candidatures (route: candidatures.mes)
+     */
     public function mes()
     {
-        $candidatures = Candidature::with(['ecole', 'filiere'])
-                                   ->where('user_id', Auth::id())
-                                   ->latest()
-                                   ->get();
-        
+        $candidatures = Candidature::where('user_id', Auth::id())
+            ->with(['ecole', 'filiere'])
+            ->latest()
+            ->get();
+
         return view('candidatures.mes', compact('candidatures'));
     }
 
-    // Supprimer une candidature
-    public function destroy(Candidature $candidature)
+    /**
+     * Formulaire de création (route: candidatures.create)
+     */
+    public function create($ecole_id)
     {
-        if ($candidature->user_id !== Auth::id()) {
-            abort(403);
+        $ecole    = Ecole::findOrFail($ecole_id);
+        $filieres = Filiere::where('ecole_id', $ecole_id)->where('active', true)->get();
+
+        return view('candidatures.create', compact('ecole', 'filieres'));
+    }
+
+    /**
+     * Enregistrer une nouvelle candidature (route: candidatures.store)
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'ecole_id'          => 'required|exists:ecoles,id',
+            'filiere_id'        => 'required|exists:filieres,id',
+            'message'           => 'nullable|string|max:2000',
+            'test_langue'       => 'nullable|string|max:50',
+            'score_langue'      => 'nullable|string|max:50',
+            'source_financement'=> 'nullable|string|max:100',
+            'budget_annuel'     => 'nullable|string|max:100',
+            'besoin_bourse'     => 'nullable|in:oui,non',
+            'document'          => 'nullable|file|mimes:pdf|max:5120',
+        ]);
+
+        $data = $request->only([
+            'ecole_id', 'filiere_id', 'message', 'test_langue',
+            'score_langue', 'source_financement', 'budget_annuel', 'besoin_bourse',
+        ]);
+
+        $data['user_id'] = Auth::id();
+        $data['statut']  = 'en_attente';
+
+        if ($request->hasFile('document')) {
+            $data['document'] = $request->file('document')->store('documents', 'public');
+        }
+
+        Candidature::create($data);
+
+        return redirect()->route('candidatures.mes')
+            ->with('success', '✅ Candidature envoyée avec succès !');
+    }
+
+    /**
+     * Formulaire de modification (route: candidatures.edit)
+     */
+    public function edit($id)
+    {
+        $candidature = Candidature::with(['ecole', 'filiere'])
+            ->where('user_id', Auth::id())
+            ->findOrFail($id);
+
+        $ecole   = $candidature->ecole;
+        $filiere = $candidature->filiere;
+
+        return view('candidatures.edit', compact('candidature', 'ecole', 'filiere'));
+    }
+
+    /**
+     * Mettre à jour une candidature (route: candidatures.update)
+     */
+    public function update(Request $request, $id)
+    {
+        $candidature = Candidature::where('user_id', Auth::id())->findOrFail($id);
+
+        $request->validate([
+            'message'           => 'nullable|string|max:2000',
+            'test_langue'       => 'nullable|string|max:50',
+            'score_langue'      => 'nullable|string|max:50',
+            'source_financement'=> 'nullable|string|max:100',
+            'budget_annuel'     => 'nullable|string|max:100',
+            'besoin_bourse'     => 'nullable|in:oui,non',
+        ]);
+
+        $candidature->update($request->only([
+            'message', 'test_langue', 'score_langue',
+            'source_financement', 'budget_annuel', 'besoin_bourse',
+        ]));
+
+        return redirect()->route('candidatures.mes')
+            ->with('success', '✅ Candidature mise à jour avec succès !');
+    }
+
+    /**
+     * Supprimer une candidature (route: candidatures.destroy)
+     */
+    public function destroy($id)
+    {
+        $candidature = Candidature::where('user_id', Auth::id())->findOrFail($id);
+
+        if ($candidature->document) {
+            Storage::disk('public')->delete($candidature->document);
         }
 
         $candidature->delete();
-        return redirect()->route('candidatures.mes')->with('success', 'Candidature supprimée !');
+
+        return redirect()->route('candidatures.mes')
+            ->with('success', '🗑️ Candidature supprimée.');
     }
 
-
-    // ==========================================
-  
-    // ==========================================
-
- 
-    public function indexAdmin(Request $request)
+    /**
+     * Télécharger le document PDF
+     */
+    public function downloadDocument(Candidature $candidature)
     {
-        $statut = $request->get('statut');
-        $query = Candidature::with(['user', 'filiere', 'ecole']);
-
-        if (in_array($statut, ['en_attente', 'acceptee', 'refusee'])) {
-            $query->where('statut', $statut);
+        if (!$candidature->document || !Storage::disk('public')->exists($candidature->document)) {
+            return back()->with('error', 'Document introuvable.');
         }
 
-        
-        $candidatures = $query->latest()->paginate(10);
-
-        
-        $total = Candidature::count();
-        $enAttente = Candidature::where('statut', 'en_attente')->count();
-        $acceptees = Candidature::where('statut', 'acceptee')->count();
-        $refusees = Candidature::where('statut', 'refusee')->count();
-
-        
-        return view('admin.candidatures.index', compact('candidatures', 'total', 'enAttente', 'acceptees', 'refusees'));
-    }
-
-    public function accepter($id)
-    {
-        $candidature = Candidature::findOrFail($id);
-        $candidature->update(['statut' => 'acceptee']);
-
-        return back()->with('success', 'La candidature a été acceptée !');
-    }
-
-    // رفض الترشيح
-    public function refuser(Request $request, $id)
-    {
-        $request->validate([
-            'message_refus' => 'required|string|max:1000'
-        ]);
-
-        $candidature = Candidature::findOrFail($id);
-        $candidature->update([
-            'statut' => 'refusee',
-            'message' => $request->message_refus 
-        ]);
-
-        return back()->with('success', 'La candidature a été refusée.');
-    }
-
-    // وضع في الانتظار
-    public function attente($id)
-    {
-        $candidature = Candidature::findOrFail($id);
-        $candidature->update(['statut' => 'en_attente']);
-
-        return back()->with('success', 'La candidature a été mise en attente.');
+        return Storage::disk('public')->download($candidature->document);
     }
 }

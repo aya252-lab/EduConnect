@@ -10,26 +10,12 @@ return new class extends Migration
     {
         Schema::create('candidatures', function (Blueprint $table) {
             $table->id();
-
-            $table->foreignId('user_id')
-                  ->constrained()
-                  ->onDelete('cascade');
-
-            $table->foreignId('filiere_id')
-                  ->constrained()
-                  ->onDelete('cascade');
-
-            $table->enum('statut', [
-                'en_attente',
-                'acceptee',
-                'refusee'
-            ])->default('en_attente');
-
+            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('ecole_id')->constrained('ecoles')->onDelete('cascade');
+            $table->foreignId('filiere_id')->constrained('filieres')->onDelete('cascade');
+            $table->string('niveau_etudes');
             $table->text('message')->nullable();
-
-            $table->timestamp('date_candidature')
-                  ->useCurrent();
-
+            $table->enum('statut', ['en_attente', 'acceptee', 'refusee'])->default('en_attente');
             $table->timestamps();
         });
     }

@@ -16,11 +16,11 @@ return new class extends Migration
             $table->string('pays')->default('USA'); 
             $table->string('image')->nullable(); 
             
-            // Hadu huma li kanti nassiya u l-Seeder kiy-htajhom:
-            $table->decimal('frais_scolarite', 10, 2)->nullable();
-            $table->integer('taux_admission')->nullable();
-            $table->integer('nb_etudiants')->nullable();
-            $table->string('site_web')->nullable();
+            // Statistiques et infos supplémentaires
+            $table->decimal('frais_scolarite', 10, 2)->nullable(); 
+            $table->integer('taux_admission')->nullable(); 
+            $table->string('site_web')->nullable(); 
+
             $table->timestamps();
         });
     }

@@ -2,44 +2,44 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Ecole; 
+use App\Models\Ecole;
 use Illuminate\Http\Request;
 
 class EcoleController extends Controller
 {
-    /**
-     * Affiche la page d'accueil (Welcome) avec un aperçu limité (Image 3)
-     */
-    public function home()
-    {
-        // Kan-jibou ghir 6 aw 9 dyal les écoles l-lowlin (f l-image 3 3ndek 9)
-        $ecoles = Ecole::take(9)->get();
-        
-        return view('welcome', compact('ecoles'));
-    }
-
-    /**
-     * Affiche la liste complète des écoles (Image 2 - Bla hero section)
-     */
     public function index(Request $request)
     {
-        $search = $request->input('search');
         $query = Ecole::query();
 
-        if ($search) {
-            $query->where('nom', 'LIKE', "%{$search}%")
-                  ->orWhere('ville', 'LIKE', "%{$search}%"); 
+        if ($request->filled('search')) {
+            $term = $request->input('search');
+            $query->where(function ($q) use ($term) {
+                $q->where('nom',  'like', '%' . $term . '%')
+                  ->orWhere('ville', 'like', '%' . $term . '%');
+            });
         }
 
-        // Kat-affichi 12 école par page b la pagination
-        $ecoles = $query->paginate(12);
+        if ($request->filled('frais_max')) {
+            $query->where('frais_scolarite', '<=', $request->input('frais_max'));
+        }
 
+        if ($request->filled('taux_min')) {
+            $query->where('taux_admission', '>=', $request->input('taux_min'));
+        }
+
+        switch ($request->input('tri')) {
+            case 'taux_asc':   $query->orderBy('taux_admission', 'asc');  break;
+            case 'taux_desc':  $query->orderBy('taux_admission', 'desc'); break;
+            case 'frais_asc':  $query->orderBy('frais_scolarite', 'asc'); break;
+            case 'frais_desc': $query->orderBy('frais_scolarite', 'desc'); break;
+            case 'nom_asc':    $query->orderBy('nom', 'asc');             break;
+            default:           $query->orderBy('id', 'asc');              break;
+        }
+
+        $ecoles = $query->paginate(12);
         return view('ecoles.index', compact('ecoles'));
     }
 
-    /**
-     * Affiche les détails d'une école
-     */
     public function show(Ecole $ecole)
     {
         return view('ecoles.show', compact('ecole'));
